@@ -9,6 +9,7 @@ test.beforeEach('Login', async({page})=>{
   await pm.login().login('standard_user', 'secret_sauce')
 })
 
+//new test
 test("Add products", async({page})=>{
     const pageTitle = await page.locator('.title').textContent()
    await expect(pageTitle).toEqual('Products')
@@ -16,5 +17,6 @@ test("Add products", async({page})=>{
    pm.products().addProduct('Sauce Labs Backpack')
    const badge = await page.locator('.shopping_cart_badge').textContent()
    await expect(badge).toBe('1')
+   console.log("Hello")
         
 })
