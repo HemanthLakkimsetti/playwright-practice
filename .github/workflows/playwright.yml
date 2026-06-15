@@ -1,0 +1,45 @@
+name: Playwright E2E Tests Pipeline
+
+# 1. Choose what triggers this automation pipeline
+on:
+  push:
+    branches: [ main, master ]
+  pull_request:
+    branches: [ main, master ]
+
+jobs:
+  test-execution:
+    timeout-minutes: 60
+    runs-on: ubuntu-latest # Spins up a clean Linux server in GitHub's cloud
+
+    steps:
+    # Step A: Download your repository code onto the runner machine
+    - name: Checkout Code Repository
+      uses: actions/checkout@v4
+
+    # Step B: Inject Node.js onto the machine
+    - name: Set up Node.js Environment
+      uses: actions/setup-node@v4
+      with:
+        node-version: lts/*
+
+    # Step C: Install your project packages cleanly using package-lock.json
+    - name: Install NPM Dependencies
+      run: npm ci
+
+    # Step D: Pull down the system graphics libraries and headless browsers
+    - name: Install Playwright Browsers and OS Dependencies
+      run: npx playwright install --with-deps
+
+    # Step E: Execute your tests inside the container environment
+    - name: Run Playwright Test Suite
+      run: npx playwright test
+
+    # Step F: Bundle and upload your HTML reports so you can view failures later
+    - name: Archive and Publish Test HTML Reports
+      uses: actions/upload-artifact@v4
+      if: always() # Runs even if your tests fail so you don't lose the logs!
+      with:
+        name: playwright-test-report
+        path: playwright-report/
+        retention-days: 14
